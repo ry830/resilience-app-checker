@@ -1,0 +1,901 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>レジリエンス力診断アプリ</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f3f4f6; /* グレースケールの背景 */
+        }
+        /* モーダル背景 */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.7);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+        /* モーダルコンテンツ */
+        .modal-content {
+            background-color: white;
+            padding: 2rem;
+            border-radius: 1.5rem;
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+            max-width: 90%;
+            width: 500px; /* ある程度の固定幅 */
+            text-align: center;
+        }
+    </style>
+</head>
+<body class="p-4 md:p-8 flex items-center justify-center min-h-screen">
+
+<div class="max-w-4xl w-full bg-white p-6 md:p-10 rounded-3xl shadow-2xl border border-gray-200">
+    <h1 class="text-3xl md:text-4xl font-bold text-center text-gray-800 mb-2">レジリエンス診断</h1>
+    <p class="text-center text-gray-600 mb-8">
+        あなたのレジリエンス力について、計25個の質問に5段階評価でお答えください。<br>
+    </p>
+
+    <form id="resilience-form" class="space-y-6">
+        <div class="p-6 bg-gray-50 rounded-xl border border-gray-100 shadow-sm space-y-4">
+            <h2 class="text-xl font-bold text-gray-800 mb-2">1. 基本情報入力欄</h2>
+            <div>
+                <label for="age-input" class="block text-lg font-semibold text-gray-700 mb-2">年齢</label>
+                <input type="number" id="age-input" name="age" min="10" max="100" placeholder="例: 22" class="w-full p-3 rounded-lg border-2 border-gray-300 focus:border-blue-500 focus:outline-none transition-colors">
+            </div>
+            <div>
+                <label class="block text-lg font-semibold text-gray-700 mb-2">性別</label>
+                <div class="flex flex-wrap gap-4">
+                    <label class="inline-flex items-center p-3 cursor-pointer">
+                        <input type="radio" name="gender" value="男性" class="form-radio h-5 w-5 text-blue-600">
+                        <span class="ml-2 text-gray-700">男性</span>
+                    </label>
+                    <label class="inline-flex items-center p-3 cursor-pointer">
+                        <input type="radio" name="gender" value="女性" class="form-radio h-5 w-5 text-blue-600">
+                        <span class="ml-2 text-gray-700">女性</span>
+                    </label>
+                    <label class="inline-flex items-center p-3 cursor-pointer">
+                        <input type="radio" name="gender" value="回答しない" class="form-radio h-5 w-5 text-blue-600">
+                        <span class="ml-2 text-gray-700">回答しない</span>
+                    </label>
+                </div>
+            </div>
+        </div>
+
+        <!-- ここから追加された注意書き -->
+        <div class="mt-8 text-center text-gray-600">
+            <p>点数によって良い悪いを決めるものではありません。<br> 
+                <strong>最近1ヶ月間の生活を振り返りながら</strong>、正直にお答えください。
+                
+            </p>
+        </div>
+        <!-- ここまで -->
+        
+        <div class="p-6 bg-gray-50 rounded-xl border border-gray-100 shadow-sm">
+            <p class="text-lg font-semibold text-gray-700 mb-4">
+                1. 自分の問題や気持ちを打ち明けられる友人がいる
+            </p>
+            <div class="flex flex justify-around text-xs font-medium text-gray-500">
+                <label class="flex flex-col items-center p-2 cursor-pointer">
+                    <input type="radio" name="q1" value="1" class="form-radio h-4 w-4 text-blue-600">
+                    <span class="mt-1">全く当てはまらない</span>
+                </label>
+                <label class="flex flex-col items-center p-2 cursor-pointer">
+                    <input type="radio" name="q1" value="2" class="form-radio h-4 w-4 text-blue-600">
+                    <span class="mt-1">どちらかというと当てはまらない</span>
+                </label>
+                <label class="flex flex-col items-center p-2 cursor-pointer">
+                    <input type="radio" name="q1" value="3" class="form-radio h-4 w-4 text-blue-600">
+                    <span class="mt-1">どちらでもない</span>
+                </label>
+                <label class="flex flex-col items-center p-2 cursor-pointer">
+                    <input type="radio" name="q1" value="4" class="form-radio h-4 w-4 text-blue-600">
+                    <span class="mt-1">どちらかといえば当てはまる</span>
+                </label>
+                <label class="flex flex-col items-center p-2 cursor-pointer">
+                    <input type="radio" name="q1" value="5" class="form-radio h-4 w-4 text-blue-600">
+                    <span class="mt-1">とても当てはまる</span>
+                </label>
+            </div>
+        </div>
+
+        <div class="p-6 bg-gray-50 rounded-xl border border-gray-100 shadow-sm">
+            <p class="text-lg font-semibold text-gray-700 mb-4">
+                2. 私には，本音で話ができる友人がいる
+            </p>
+            <div class="flex flex justify-around text-xs font-medium text-gray-500">
+                <label class="flex flex-col items-center p-2 cursor-pointer">
+                    <input type="radio" name="q2" value="1" class="form-radio h-4 w-4 text-blue-600">
+                    <span class="mt-1">全く当てはまらない</span>
+                </label>
+                <label class="flex flex-col items-center p-2 cursor-pointer">
+                    <input type="radio" name="q2" value="2" class="form-radio h-4 w-4 text-blue-600">
+                    <span class="mt-1">どちらかというと当てはまらない</span>
+                </label>
+                <label class="flex flex-col items-center p-2 cursor-pointer">
+                    <input type="radio" name="q2" value="3" class="form-radio h-4 w-4 text-blue-600">
+                    <span class="mt-1">どちらでもない</span>
+                </label>
+                <label class="flex flex-col items-center p-2 cursor-pointer">
+                    <input type="radio" name="q2" value="4" class="form-radio h-4 w-4 text-blue-600">
+                    <span class="mt-1">どちらかといえば当てはまる</span>
+                </label>
+                <label class="flex flex-col items-center p-2 cursor-pointer">
+                    <input type="radio" name="q2" value="5" class="form-radio h-4 w-4 text-blue-600">
+                    <span class="mt-1">とても当てはまる</span>
+                </label>
+            </div>
+        </div>
+
+        <div class="p-6 bg-gray-50 rounded-xl border border-gray-100 shadow-sm">
+            <p class="text-lg font-semibold text-gray-700 mb-4">
+                3. 私の考えや気持ちをわかってくれる友人がいる
+            </p>
+            <div class="flex flex justify-around text-xs font-medium text-gray-500">
+                <label class="flex flex-col items-center p-2 cursor-pointer">
+                    <input type="radio" name="q3" value="1" class="form-radio h-4 w-4 text-blue-600">
+                    <span class="mt-1">全く当てはまらない</span>
+                </label>
+                <label class="flex flex-col items-center p-2 cursor-pointer">
+                    <input type="radio" name="q3" value="2" class="form-radio h-4 w-4 text-blue-600">
+                    <span class="mt-1">どちらかというと当てはまらない</span>
+                </label>
+                <label class="flex flex-col items-center p-2 cursor-pointer">
+                    <input type="radio" name="q3" value="3" class="form-radio h-4 w-4 text-blue-600">
+                    <span class="mt-1">どちらでもない</span>
+                </label>
+                <label class="flex flex-col items-center p-2 cursor-pointer">
+                    <input type="radio" name="q3" value="4" class="form-radio h-4 w-4 text-blue-600">
+                    <span class="mt-1">どちらかといえば当てはまる</span>
+                </label>
+                <label class="flex flex-col items-center p-2 cursor-pointer">
+                    <input type="radio" name="q3" value="5" class="form-radio h-4 w-4 text-blue-600">
+                    <span class="mt-1">とても当てはまる</span>
+                </label>
+            </div>
+        </div>
+        
+        
+        <div class="p-6 bg-gray-50 rounded-xl border border-gray-100 shadow-sm">
+            <p class="text-lg font-semibold text-gray-700 mb-4">
+                4. 私のことを親身になって考えてくれる友人がいる
+            </p>
+            <div class="flex flex justify-around text-xs font-medium text-gray-500">
+                <label class="flex flex-col items-center p-2 cursor-pointer">
+                    <input type="radio" name="q4" value="1" class="form-radio h-4 w-4 text-blue-600">
+                    <span class="mt-1">全く当てはまらない</span>
+                </label>
+                <label class="flex flex-col items-center p-2 cursor-pointer">
+                    <input type="radio" name="q4" value="2" class="form-radio h-4 w-4 text-blue-600">
+                    <span class="mt-1">どちらかというと当てはまらない</span>
+                </label>
+                <label class="flex flex-col items-center p-2 cursor-pointer">
+                    <input type="radio" name="q4" value="3" class="form-radio h-4 w-4 text-blue-600">
+                    <span class="mt-1">どちらでもない</span>
+                </label>
+                <label class="flex flex-col items-center p-2 cursor-pointer">
+                    <input type="radio" name="q4" value="4" class="form-radio h-4 w-4 text-blue-600">
+                    <span class="mt-1">どちらかといえば当てはまる</span>
+                </label>
+                <label class="flex flex-col items-center p-2 cursor-pointer">
+                    <input type="radio" name="q4" value="5" class="form-radio h-4 w-4 text-blue-600">
+                    <span class="mt-1">とても当てはまる</span>
+                </label>
+            </div>
+        </div>
+        
+        <div class="p-6 bg-gray-50 rounded-xl border border-gray-100 shadow-sm">
+            <p class="text-lg font-semibold text-gray-700 mb-4">
+                5. 私には，いざというときに頼りにできる友人がいる
+            </p>
+            <div class="flex flex justify-around text-xs font-medium text-gray-500">
+                <label class="flex flex-col items-center p-2 cursor-pointer">
+                    <input type="radio" name="q5" value="1" class="form-radio h-4 w-4 text-blue-600">
+                    <span class="mt-1">全く当てはまらない</span>
+                </label>
+                <label class="flex flex-col items-center p-2 cursor-pointer">
+                    <input type="radio" name="q5" value="2" class="form-radio h-4 w-4 text-blue-600">
+                    <span class="mt-1">どちらかというと当てはまらない</span>
+                </label>
+                <label class="flex flex-col items-center p-2 cursor-pointer">
+                    <input type="radio" name="q5" value="3" class="form-radio h-4 w-4 text-blue-600">
+                    <span class="mt-1">どちらでもない</span>
+                </label>
+                <label class="flex flex-col items-center p-2 cursor-pointer">
+                    <input type="radio" name="q5" value="4" class="form-radio h-4 w-4 text-blue-600">
+                    <span class="mt-1">どちらかといえば当てはまる</span>
+                </label>
+                <label class="flex flex-col items-center p-2 cursor-pointer">
+                    <input type="radio" name="q5" value="5" class="form-radio h-4 w-4 text-blue-600">
+                    <span class="mt-1">とても当てはまる</span>
+                </label>
+            </div>
+        </div>
+        
+        <div class="p-6 bg-gray-50 rounded-xl border border-gray-100 shadow-sm">
+            <p class="text-lg font-semibold text-gray-700 mb-4">
+                6. 悩みを聞いてくれる家族がいる
+            </p>
+            <div class="flex flex justify-around text-xs font-medium text-gray-500">
+                <label class="flex flex-col items-center p-2 cursor-pointer">
+                    <input type="radio" name="q6" value="1" class="form-radio h-4 w-4 text-blue-600">
+                    <span class="mt-1">全く当てはまらない</span>
+                </label>
+                <label class="flex flex-col items-center p-2 cursor-pointer">
+                    <input type="radio" name="q6" value="2" class="form-radio h-4 w-4 text-blue-600">
+                    <span class="mt-1">どちらかというと当てはまらない</span>
+                </label>
+                <label class="flex flex-col items-center p-2 cursor-pointer">
+                    <input type="radio" name="q6" value="3" class="form-radio h-4 w-4 text-blue-600">
+                    <span class="mt-1">どちらでもない</span>
+                </label>
+                <label class="flex flex-col items-center p-2 cursor-pointer">
+                    <input type="radio" name="q6" value="4" class="form-radio h-4 w-4 text-blue-600">
+                    <span class="mt-1">どちらかといえば当てはまる</span>
+                </label>
+                <label class="flex flex-col items-center p-2 cursor-pointer">
+                    <input type="radio" name="q6" value="5" class="form-radio h-4 w-4 text-blue-600">
+                    <span class="mt-1">とても当てはまる</span>
+                </label>
+            </div>
+        </div>
+        
+        <div class="p-6 bg-gray-50 rounded-xl border border-gray-100 shadow-sm">
+            <p class="text-lg font-semibold text-gray-700 mb-4">
+                7. なんでも言い合える家族がいる
+            </p>
+            <div class="flex flex justify-around text-xs font-medium text-gray-500">
+                <label class="flex flex-col items-center p-2 cursor-pointer">
+                    <input type="radio" name="q7" value="1" class="form-radio h-4 w-4 text-blue-600">
+                    <span class="mt-1">全く当てはまらない</span>
+                </label>
+                <label class="flex flex-col items-center p-2 cursor-pointer">
+                    <input type="radio" name="q7" value="2" class="form-radio h-4 w-4 text-blue-600">
+                    <span class="mt-1">どちらかというと当てはまらない</span>
+                </label>
+                <label class="flex flex-col items-center p-2 cursor-pointer">
+                    <input type="radio" name="q7" value="3" class="form-radio h-4 w-4 text-blue-600">
+                    <span class="mt-1">どちらでもない</span>
+                </label>
+                <label class="flex flex-col items-center p-2 cursor-pointer">
+                    <input type="radio" name="q7" value="4" class="form-radio h-4 w-4 text-blue-600">
+                    <span class="mt-1">どちらかといえば当てはまる</span>
+                </label>
+                <label class="flex flex-col items-center p-2 cursor-pointer">
+                    <input type="radio" name="q7" value="5" class="form-radio h-4 w-4 text-blue-600">
+                    <span class="mt-1">とても当てはまる</span>
+                </label>
+            </div>
+        </div>
+        
+        <div class="p-6 bg-gray-50 rounded-xl border border-gray-100 shadow-sm">
+            <p class="text-lg font-semibold text-gray-700 mb-4">
+                8. 困ったときに助けてくれる家族がいる
+            </p>
+            <div class="flex flex justify-around text-xs font-medium text-gray-500">
+                <label class="flex flex-col items-center p-2 cursor-pointer">
+                    <input type="radio" name="q8" value="1" class="form-radio h-4 w-4 text-blue-600">
+                    <span class="mt-1">全く当てはまらない</span>
+                </label>
+                <label class="flex flex-col items-center p-2 cursor-pointer">
+                    <input type="radio" name="q8" value="2" class="form-radio h-4 w-4 text-blue-600">
+                    <span class="mt-1">どちらかというと当てはまらない</span>
+                </label>
+                <label class="flex flex-col items-center p-2 cursor-pointer">
+                    <input type="radio" name="q8" value="3" class="form-radio h-4 w-4 text-blue-600">
+                    <span class="mt-1">どちらでもない</span>
+                </label>
+                <label class="flex flex-col items-center p-2 cursor-pointer">
+                    <input type="radio" name="q8" value="4" class="form-radio h-4 w-4 text-blue-600">
+                    <span class="mt-1">どちらかといえば当てはまる</span>
+                </label>
+                <label class="flex flex-col items-center p-2 cursor-pointer">
+                    <input type="radio" name="q8" value="5" class="form-radio h-4 w-4 text-blue-600">
+                    <span class="mt-1">とても当てはまる</span>
+                </label>
+            </div>
+        </div>
+        
+        <div class="p-6 bg-gray-50 rounded-xl border border-gray-100 shadow-sm">
+            <p class="text-lg font-semibold text-gray-700 mb-4">
+                9. いっしょにさまざまなことを楽しめる家族がいる
+            </p>
+            <div class="flex flex justify-around text-xs font-medium text-gray-500">
+                <label class="flex flex-col items-center p-2 cursor-pointer">
+                    <input type="radio" name="q9" value="1" class="form-radio h-4 w-4 text-blue-600">
+                    <span class="mt-1">全く当てはまらない</span>
+                </label>
+                <label class="flex flex-col items-center p-2 cursor-pointer">
+                    <input type="radio" name="q9" value="2" class="form-radio h-4 w-4 text-blue-600">
+                    <span class="mt-1">どちらかというと当てはまらない</span>
+                </label>
+                <label class="flex flex-col items-center p-2 cursor-pointer">
+                    <input type="radio" name="q9" value="3" class="form-radio h-4 w-4 text-blue-600">
+                    <span class="mt-1">どちらでもない</span>
+                </label>
+                <label class="flex flex-col items-center p-2 cursor-pointer">
+                    <input type="radio" name="q9" value="4" class="form-radio h-4 w-4 text-blue-600">
+                    <span class="mt-1">どちらかといえば当てはまる</span>
+                </label>
+                <label class="flex flex-col items-center p-2 cursor-pointer">
+                    <input type="radio" name="q9" value="5" class="form-radio h-4 w-4 text-blue-600">
+                    <span class="mt-1">とても当てはまる</span>
+                </label>
+            </div>
+        </div>
+        
+        <div class="p-6 bg-gray-50 rounded-xl border border-gray-100 shadow-sm">
+            <p class="text-lg font-semibold text-gray-700 mb-4">
+                10. 自分の能力・価値を認めてくれる家族がいる
+            </p>
+            <div class="flex flex justify-around text-xs font-medium text-gray-500">
+                <label class="flex flex-col items-center p-2 cursor-pointer">
+                    <input type="radio" name="q10" value="1" class="form-radio h-4 w-4 text-blue-600">
+                    <span class="mt-1">全く当てはまらない</span>
+                </label>
+                <label class="flex flex-col items-center p-2 cursor-pointer">
+                    <input type="radio" name="q10" value="2" class="form-radio h-4 w-4 text-blue-600">
+                    <span class="mt-1">どちらかというと当てはまらない</span>
+                </label>
+                <label class="flex flex-col items-center p-2 cursor-pointer">
+                    <input type="radio" name="q10" value="3" class="form-radio h-4 w-4 text-blue-600">
+                    <span class="mt-1">どちらでもない</span>
+                </label>
+                <label class="flex flex-col items-center p-2 cursor-pointer">
+                    <input type="radio" name="q10" value="4" class="form-radio h-4 w-4 text-blue-600">
+                    <span class="mt-1">どちらかといえば当てはまる</span>
+                </label>
+                <label class="flex flex-col items-center p-2 cursor-pointer">
+                    <input type="radio" name="q10" value="5" class="form-radio h-4 w-4 text-blue-600">
+                    <span class="mt-1">とても当てはまる</span>
+                </label>
+            </div>
+        </div>
+        
+        <div class="p-6 bg-gray-50 rounded-xl border border-gray-100 shadow-sm">
+            <p class="text-lg font-semibold text-gray-700 mb-4">
+                11. ものごとに対する興味や関心が強い
+            </p>
+            <div class="flex flex justify-around text-xs font-medium text-gray-500">
+                <label class="flex flex-col items-center p-2 cursor-pointer">
+                    <input type="radio" name="q11" value="1" class="form-radio h-4 w-4 text-blue-600">
+                    <span class="mt-1">全く当てはまらない</span>
+                </label>
+                <label class="flex flex-col items-center p-2 cursor-pointer">
+                    <input type="radio" name="q11" value="2" class="form-radio h-4 w-4 text-blue-600">
+                    <span class="mt-1">どちらかというと当てはまらない</span>
+                </label>
+                <label class="flex flex-col items-center p-2 cursor-pointer">
+                    <input type="radio" name="q11" value="3" class="form-radio h-4 w-4 text-blue-600">
+                    <span class="mt-1">どちらでもない</span>
+                </label>
+                <label class="flex flex-col items-center p-2 cursor-pointer">
+                    <input type="radio" name="q11" value="4" class="form-radio h-4 w-4 text-blue-600">
+                    <span class="mt-1">どちらかといえば当てはまる</span>
+                </label>
+                <label class="flex flex-col items-center p-2 cursor-pointer">
+                    <input type="radio" name="q11" value="5" class="form-radio h-4 w-4 text-blue-600">
+                    <span class="mt-1">とても当てはまる</span>
+                </label>
+            </div>
+        </div>
+        
+        <div class="p-6 bg-gray-50 rounded-xl border border-gray-100 shadow-sm">
+            <p class="text-lg font-semibold text-gray-700 mb-4">
+                12. 新しいことや珍しいことが好きである
+            </p>
+            <div class="flex flex justify-around text-xs font-medium text-gray-500">
+                <label class="flex flex-col items-center p-2 cursor-pointer">
+                    <input type="radio" name="q12" value="1" class="form-radio h-4 w-4 text-blue-600">
+                    <span class="mt-1">全く当てはまらない</span>
+                </label>
+                <label class="flex flex-col items-center p-2 cursor-pointer">
+                    <input type="radio" name="q12" value="2" class="form-radio h-4 w-4 text-blue-600">
+                    <span class="mt-1">どちらかというと当てはまらない</span>
+                </label>
+                <label class="flex flex-col items-center p-2 cursor-pointer">
+                    <input type="radio" name="q12" value="3" class="form-radio h-4 w-4 text-blue-600">
+                    <span class="mt-1">どちらでもない</span>
+                </label>
+                <label class="flex flex-col items-center p-2 cursor-pointer">
+                    <input type="radio" name="q12" value="4" class="form-radio h-4 w-4 text-blue-600">
+                    <span class="mt-1">どちらかといえば当てはまる</span>
+                </label>
+                <label class="flex flex-col items-center p-2 cursor-pointer">
+                    <input type="radio" name="q12" value="5" class="form-radio h-4 w-4 text-blue-600">
+                    <span class="mt-1">とても当てはまる</span>
+                </label>
+            </div>
+        </div>
+        
+        <div class="p-6 bg-gray-50 rounded-xl border border-gray-100 shadow-sm">
+            <p class="text-lg font-semibold text-gray-700 mb-4">
+                13. 難しくても，色々なことを知りたいと思う
+            </p>
+            <div class="flex flex justify-around text-xs font-medium text-gray-500">
+                <label class="flex flex-col items-center p-2 cursor-pointer">
+                    <input type="radio" name="q13" value="1" class="form-radio h-4 w-4 text-blue-600">
+                    <span class="mt-1">全く当てはまらない</span>
+                </label>
+                <label class="flex flex-col items-center p-2 cursor-pointer">
+                    <input type="radio" name="q13" value="2" class="form-radio h-4 w-4 text-blue-600">
+                    <span class="mt-1">どちらかというと当てはまらない</span>
+                </label>
+                <label class="flex flex-col items-center p-2 cursor-pointer">
+                    <input type="radio" name="q13" value="3" class="form-radio h-4 w-4 text-blue-600">
+                    <span class="mt-1">どちらでもない</span>
+                </label>
+                <label class="flex flex-col items-center p-2 cursor-pointer">
+                    <input type="radio" name="q13" value="4" class="form-radio h-4 w-4 text-blue-600">
+                    <span class="mt-1">どちらかといえば当てはまる</span>
+                </label>
+                <label class="flex flex-col items-center p-2 cursor-pointer">
+                    <input type="radio" name="q13" value="5" class="form-radio h-4 w-4 text-blue-600">
+                    <span class="mt-1">とても当てはまる</span>
+                </label>
+            </div>
+        </div>
+        
+        <div class="p-6 bg-gray-50 rounded-xl border border-gray-100 shadow-sm">
+            <p class="text-lg font-semibold text-gray-700 mb-4">
+                14. 忙しくても，色々なことにチャレンジする
+            </p>
+            <div class="flex flex justify-around text-xs font-medium text-gray-500">
+                <label class="flex flex-col items-center p-2 cursor-pointer">
+                    <input type="radio" name="q14" value="1" class="form-radio h-4 w-4 text-blue-600">
+                    <span class="mt-1">全く当てはまらない</span>
+                </label>
+                <label class="flex flex-col items-center p-2 cursor-pointer">
+                    <input type="radio" name="q14" value="2" class="form-radio h-4 w-4 text-blue-600">
+                    <span class="mt-1">どちらかというと当てはまらない</span>
+                </label>
+                <label class="flex flex-col items-center p-2 cursor-pointer">
+                    <input type="radio" name="q14" value="3" class="form-radio h-4 w-4 text-blue-600">
+                    <span class="mt-1">どちらでもない</span>
+                </label>
+                <label class="flex flex-col items-center p-2 cursor-pointer">
+                    <input type="radio" name="q14" value="4" class="form-radio h-4 w-4 text-blue-600">
+                    <span class="mt-1">どちらかといえば当てはまる</span>
+                </label>
+                <label class="flex flex-col items-center p-2 cursor-pointer">
+                    <input type="radio" name="q14" value="5" class="form-radio h-4 w-4 text-blue-600">
+                    <span class="mt-1">とても当てはまる</span>
+                </label>
+            </div>
+        </div>
+        
+        <div class="p-6 bg-gray-50 rounded-xl border border-gray-100 shadow-sm">
+            <p class="text-lg font-semibold text-gray-700 mb-4">
+                15. 困難があっても，それは人生にとって価値のあるものだと思う
+            </p>
+            <div class="flex flex justify-around text-xs font-medium text-gray-500">
+                <label class="flex flex-col items-center p-2 cursor-pointer">
+                    <input type="radio" name="q15" value="1" class="form-radio h-4 w-4 text-blue-600">
+                    <span class="mt-1">全く当てはまらない</span>
+                </label>
+                <label class="flex flex-col items-center p-2 cursor-pointer">
+                    <input type="radio" name="q15" value="2" class="form-radio h-4 w-4 text-blue-600">
+                    <span class="mt-1">どちらかというと当てはまらない</span>
+                </label>
+                <label class="flex flex-col items-center p-2 cursor-pointer">
+                    <input type="radio" name="q15" value="3" class="form-radio h-4 w-4 text-blue-600">
+                    <span class="mt-1">どちらでもない</span>
+                </label>
+                <label class="flex flex-col items-center p-2 cursor-pointer">
+                    <input type="radio" name="q15" value="4" class="form-radio h-4 w-4 text-blue-600">
+                    <span class="mt-1">どちらかといえば当てはまる</span>
+                </label>
+                <label class="flex flex-col items-center p-2 cursor-pointer">
+                    <input type="radio" name="q15" value="5" class="form-radio h-4 w-4 text-blue-600">
+                    <span class="mt-1">とても当てはまる</span>
+                </label>
+            </div>
+        </div>
+        
+        <div class="p-6 bg-gray-50 rounded-xl border border-gray-100 shadow-sm">
+            <p class="text-lg font-semibold text-gray-700 mb-4">
+                16. 自分の将来に希望をもっている
+            </p>
+            <div class="flex flex justify-around text-xs font-medium text-gray-500">
+                <label class="flex flex-col items-center p-2 cursor-pointer">
+                    <input type="radio" name="q16" value="1" class="form-radio h-4 w-4 text-blue-600">
+                    <span class="mt-1">全く当てはまらない</span>
+                </label>
+                <label class="flex flex-col items-center p-2 cursor-pointer">
+                    <input type="radio" name="q16" value="2" class="form-radio h-4 w-4 text-blue-600">
+                    <span class="mt-1">どちらかというと当てはまらない</span>
+                </label>
+                <label class="flex flex-col items-center p-2 cursor-pointer">
+                    <input type="radio" name="q16" value="3" class="form-radio h-4 w-4 text-blue-600">
+                    <span class="mt-1">どちらでもない</span>
+                </label>
+                <label class="flex flex-col items-center p-2 cursor-pointer">
+                    <input type="radio" name="q16" value="4" class="form-radio h-4 w-4 text-blue-600">
+                    <span class="mt-1">どちらかといえば当てはまる</span>
+                </label>
+                <label class="flex flex-col items-center p-2 cursor-pointer">
+                    <input type="radio" name="q16" value="5" class="form-radio h-4 w-4 text-blue-600">
+                    <span class="mt-1">とても当てはまる</span>
+                </label>
+            </div>
+        </div>
+        
+        <div class="p-6 bg-gray-50 rounded-xl border border-gray-100 shadow-sm">
+            <p class="text-lg font-semibold text-gray-700 mb-4">
+                17. 自分の将来の見通しは明るいと思う
+            </p>
+            <div class="flex flex justify-around text-xs font-medium text-gray-500">
+                <label class="flex flex-col items-center p-2 cursor-pointer">
+                    <input type="radio" name="q17" value="1" class="form-radio h-4 w-4 text-blue-600">
+                    <span class="mt-1">全く当てはまらない</span>
+                </label>
+                <label class="flex flex-col items-center p-2 cursor-pointer">
+                    <input type="radio" name="q17" value="2" class="form-radio h-4 w-4 text-blue-600">
+                    <span class="mt-1">どちらかというと当てはまらない</span>
+                </label>
+                <label class="flex flex-col items-center p-2 cursor-pointer">
+                    <input type="radio" name="q17" value="3" class="form-radio h-4 w-4 text-blue-600">
+                    <span class="mt-1">どちらでもない</span>
+                </label>
+                <label class="flex flex-col items-center p-2 cursor-pointer">
+                    <input type="radio" name="q17" value="4" class="form-radio h-4 w-4 text-blue-600">
+                    <span class="mt-1">どちらかといえば当てはまる</span>
+                </label>
+                <label class="flex flex-col items-center p-2 cursor-pointer">
+                    <input type="radio" name="q17" value="5" class="form-radio h-4 w-4 text-blue-600">
+                    <span class="mt-1">とても当てはまる</span>
+                </label>
+            </div>
+        </div>
+        
+        <div class="p-6 bg-gray-50 rounded-xl border border-gray-100 shadow-sm">
+            <p class="text-lg font-semibold text-gray-700 mb-4">
+                18. 自分の将来にはきっといいことがあると思う
+            </p>
+            <div class="flex flex justify-around text-xs font-medium text-gray-500">
+                <label class="flex flex-col items-center p-2 cursor-pointer">
+                    <input type="radio" name="q18" value="1" class="form-radio h-4 w-4 text-blue-600">
+                    <span class="mt-1">全く当てはまらない</span>
+                </label>
+                <label class="flex flex-col items-center p-2 cursor-pointer">
+                    <input type="radio" name="q18" value="2" class="form-radio h-4 w-4 text-blue-600">
+                    <span class="mt-1">どちらかというと当てはまらない</span>
+                </label>
+                <label class="flex flex-col items-center p-2 cursor-pointer">
+                    <input type="radio" name="q18" value="3" class="form-radio h-4 w-4 text-blue-600">
+                    <span class="mt-1">どちらでもない</span>
+                </label>
+                <label class="flex flex-col items-center p-2 cursor-pointer">
+                    <input type="radio" name="q18" value="4" class="form-radio h-4 w-4 text-blue-600">
+                    <span class="mt-1">どちらかといえば当てはまる</span>
+                </label>
+                <label class="flex flex-col items-center p-2 cursor-pointer">
+                    <input type="radio" name="q18" value="5" class="form-radio h-4 w-4 text-blue-600">
+                    <span class="mt-1">とても当てはまる</span>
+                </label>
+            </div>
+        </div>
+        
+        <div class="p-6 bg-gray-50 rounded-xl border border-gray-100 shadow-sm">
+            <p class="text-lg font-semibold text-gray-700 mb-4">
+                19. 自分には将来の目標がある
+            </p>
+            <div class="flex flex justify-around text-xs font-medium text-gray-500">
+                <label class="flex flex-col items-center p-2 cursor-pointer">
+                    <input type="radio" name="q19" value="1" class="form-radio h-4 w-4 text-blue-600">
+                    <span class="mt-1">全く当てはまらない</span>
+                </label>
+                <label class="flex flex-col items-center p-2 cursor-pointer">
+                    <input type="radio" name="q19" value="2" class="form-radio h-4 w-4 text-blue-600">
+                    <span class="mt-1">どちらかというと当てはまらない</span>
+                </label>
+                <label class="flex flex-col items-center p-2 cursor-pointer">
+                    <input type="radio" name="q19" value="3" class="form-radio h-4 w-4 text-blue-600">
+                    <span class="mt-1">どちらでもない</span>
+                </label>
+                <label class="flex flex-col items-center p-2 cursor-pointer">
+                    <input type="radio" name="q19" value="4" class="form-radio h-4 w-4 text-blue-600">
+                    <span class="mt-1">どちらかといえば当てはまる</span>
+                </label>
+                <label class="flex flex-col items-center p-2 cursor-pointer">
+                    <input type="radio" name="q19" value="5" class="form-radio h-4 w-4 text-blue-600">
+                    <span class="mt-1">とても当てはまる</span>
+                </label>
+            </div>
+        </div>
+        
+        <div class="p-6 bg-gray-50 rounded-xl border border-gray-100 shadow-sm">
+            <p class="text-lg font-semibold text-gray-700 mb-4">
+                20. 自分の目標のために努力している
+            </p>
+            <div class="flex flex justify-around text-xs font-medium text-gray-500">
+                <label class="flex flex-col items-center p-2 cursor-pointer">
+                    <input type="radio" name="q20" value="1" class="form-radio h-4 w-4 text-blue-600">
+                    <span class="mt-1">全く当てはまらない</span>
+                </label>
+                <label class="flex flex-col items-center p-2 cursor-pointer">
+                    <input type="radio" name="q20" value="2" class="form-radio h-4 w-4 text-blue-600">
+                    <span class="mt-1">どちらかというと当てはまらない</span>
+                </label>
+                <label class="flex flex-col items-center p-2 cursor-pointer">
+                    <input type="radio" name="q20" value="3" class="form-radio h-4 w-4 text-blue-600">
+                    <span class="mt-1">どちらでもない</span>
+                </label>
+                <label class="flex flex-col items-center p-2 cursor-pointer">
+                    <input type="radio" name="q20" value="4" class="form-radio h-4 w-4 text-blue-600">
+                    <span class="mt-1">どちらかといえば当てはまる</span>
+                </label>
+                <label class="flex flex-col items-center p-2 cursor-pointer">
+                    <input type="radio" name="q20" value="5" class="form-radio h-4 w-4 text-blue-600">
+                    <span class="mt-1">とても当てはまる</span>
+                </label>
+            </div>
+        </div>
+        
+        <div class="p-6 bg-gray-50 rounded-xl border border-gray-100 shadow-sm">
+            <p class="text-lg font-semibold text-gray-700 mb-4">
+                21. 動揺しても，自分を落ち着かせることができる
+            </p>
+            <div class="flex flex justify-around text-xs font-medium text-gray-500">
+                <label class="flex flex-col items-center p-2 cursor-pointer">
+                    <input type="radio" name="q21" value="1" class="form-radio h-4 w-4 text-blue-600">
+                    <span class="mt-1">全く当てはまらない</span>
+                </label>
+                <label class="flex flex-col items-center p-2 cursor-pointer">
+                    <input type="radio" name="q21" value="2" class="form-radio h-4 w-4 text-blue-600">
+                    <span class="mt-1">どちらかというと当てはまらない</span>
+                </label>
+                <label class="flex flex-col items-center p-2 cursor-pointer">
+                    <input type="radio" name="q21" value="3" class="form-radio h-4 w-4 text-blue-600">
+                    <span class="mt-1">どちらでもない</span>
+                </label>
+                <label class="flex flex-col items-center p-2 cursor-pointer">
+                    <input type="radio" name="q21" value="4" class="form-radio h-4 w-4 text-blue-600">
+                    <span class="mt-1">どちらかといえば当てはまる</span>
+                </label>
+                <label class="flex flex-col items-center p-2 cursor-pointer">
+                    <input type="radio" name="q21" value="5" class="form-radio h-4 w-4 text-blue-600">
+                    <span class="mt-1">とても当てはまる</span>
+                </label>
+            </div>
+        </div>
+        
+        <div class="p-6 bg-gray-50 rounded-xl border border-gray-100 shadow-sm">
+            <p class="text-lg font-semibold text-gray-700 mb-4">
+                22. 大変なことが起きても，自分の感情をコントロールできる
+            </p>
+            <div class="flex flex justify-around text-xs font-medium text-gray-500">
+                <label class="flex flex-col items-center p-2 cursor-pointer">
+                    <input type="radio" name="q22" value="1" class="form-radio h-4 w-4 text-blue-600">
+                    <span class="mt-1">全く当てはまらない</span>
+                </label>
+                <label class="flex flex-col items-center p-2 cursor-pointer">
+                    <input type="radio" name="q22" value="2" class="form-radio h-4 w-4 text-blue-600">
+                    <span class="mt-1">どちらかというと当てはまらない</span>
+                </label>
+                <label class="flex flex-col items-center p-2 cursor-pointer">
+                    <input type="radio" name="q22" value="3" class="form-radio h-4 w-4 text-blue-600">
+                    <span class="mt-1">どちらでもない</span>
+                </label>
+                <label class="flex flex-col items-center p-2 cursor-pointer">
+                    <input type="radio" name="q22" value="4" class="form-radio h-4 w-4 text-blue-600">
+                    <span class="mt-1">どちらかといえば当てはまる</span>
+                </label>
+                <label class="flex flex-col items-center p-2 cursor-pointer">
+                    <input type="radio" name="q22" value="5" class="form-radio h-4 w-4 text-blue-600">
+                    <span class="mt-1">とても当てはまる</span>
+                </label>
+            </div>
+        </div>
+        
+        <div class="p-6 bg-gray-50 rounded-xl border border-gray-100 shadow-sm">
+            <p class="text-lg font-semibold text-gray-700 mb-4">
+                23. 苦しい状況でも，冷静でいられる
+            </p>
+            <div class="flex flex justify-around text-xs font-medium text-gray-500">
+                <label class="flex flex-col items-center p-2 cursor-pointer">
+                    <input type="radio" name="q23" value="1" class="form-radio h-4 w-4 text-blue-600">
+                    <span class="mt-1">全く当てはまらない</span>
+                </label>
+                <label class="flex flex-col items-center p-2 cursor-pointer">
+                    <input type="radio" name="q23" value="2" class="form-radio h-4 w-4 text-blue-600">
+                    <span class="mt-1">どちらかというと当てはまらない</span>
+                </label>
+                <label class="flex flex-col items-center p-2 cursor-pointer">
+                    <input type="radio" name="q23" value="3" class="form-radio h-4 w-4 text-blue-600">
+                    <span class="mt-1">どちらでもない</span>
+                </label>
+                <label class="flex flex-col items-center p-2 cursor-pointer">
+                    <input type="radio" name="q23" value="4" class="form-radio h-4 w-4 text-blue-600">
+                    <span class="mt-1">どちらかといえば当てはまる</span>
+                </label>
+                <label class="flex flex-col items-center p-2 cursor-pointer">
+                    <input type="radio" name="q23" value="5" class="form-radio h-4 w-4 text-blue-600">
+                    <span class="mt-1">とても当てはまる</span>
+                </label>
+            </div>
+        </div>
+        
+        <div class="p-6 bg-gray-50 rounded-xl border border-gray-100 shadow-sm">
+            <p class="text-lg font-semibold text-gray-700 mb-4">
+                24. ねばり強い人間だと思う
+            </p>
+            <div class="flex flex justify-around text-xs font-medium text-gray-500">
+                <label class="flex flex-col items-center p-2 cursor-pointer">
+                    <input type="radio" name="q24" value="1" class="form-radio h-4 w-4 text-blue-600">
+                    <span class="mt-1">全く当てはまらない</span>
+                </label>
+                <label class="flex flex-col items-center p-2 cursor-pointer">
+                    <input type="radio" name="q24" value="2" class="form-radio h-4 w-4 text-blue-600">
+                    <span class="mt-1">どちらかというと当てはまらない</span>
+                </label>
+                <label class="flex flex-col items-center p-2 cursor-pointer">
+                    <input type="radio" name="q24" value="3" class="form-radio h-4 w-4 text-blue-600">
+                    <span class="mt-1">どちらでもない</span>
+                </label>
+                <label class="flex flex-col items-center p-2 cursor-pointer">
+                    <input type="radio" name="q24" value="4" class="form-radio h-4 w-4 text-blue-600">
+                    <span class="mt-1">どちらかといえば当てはまる</span>
+                </label>
+                <label class="flex flex-col items-center p-2 cursor-pointer">
+                    <input type="radio" name="q24" value="5" class="form-radio h-4 w-4 text-blue-600">
+                    <span class="mt-1">とても当てはまる</span>
+                </label>
+            </div>
+        </div>
+        
+        <div class="p-6 bg-gray-50 rounded-xl border border-gray-100 shadow-sm">
+            <p class="text-lg font-semibold text-gray-700 mb-4">
+                25. 気分転換がうまくできる
+            </p>
+            <div class="flex flex justify-around text-xs font-medium text-gray-500">
+                <label class="flex flex-col items-center p-2 cursor-pointer">
+                    <input type="radio" name="q25" value="1" class="form-radio h-4 w-4 text-blue-600">
+                    <span class="mt-1">全く当てはまらない</span>
+                </label>
+                <label class="flex flex-col items-center p-2 cursor-pointer">
+                    <input type="radio" name="q25" value="2" class="form-radio h-4 w-4 text-blue-600">
+                    <span class="mt-1">どちらかというと当てはまらない</span>
+                </label>
+                <label class="flex flex-col items-center p-2 cursor-pointer">
+                    <input type="radio" name="q25" value="3" class="form-radio h-4 w-4 text-blue-600">
+                    <span class="mt-1">どちらでもない</span>
+                </label>
+                <label class="flex flex-col items-center p-2 cursor-pointer">
+                    <input type="radio" name="q25" value="4" class="form-radio h-4 w-4 text-blue-600">
+                    <span class="mt-1">どちらかといえば当てはまる</span>
+                </label>
+                <label class="flex flex-col items-center p-2 cursor-pointer">
+                    <input type="radio" name="q25" value="5" class="form-radio h-4 w-4 text-blue-600">
+                    <span class="mt-1">とても当てはまる</span>
+                </label>
+            </div>
+        </div>
+        
+        <div class="flex justify-center mt-8">
+            <button type="button" onclick="calculateScore()" class="px-8 py-3 bg-blue-600 text-white font-bold rounded-full shadow-lg hover:bg-blue-700 transition-colors duration-200 focus:outline-none focus:ring-4 focus:ring-blue-300">
+                診断結果を計算する
+            </button>
+        </div>
+    </form>
+
+    <div id="results-section" class="mt-12 p-8 bg-gray-50 rounded-xl border border-gray-100 shadow-md hidden text-center">
+        <h2 class="text-2xl font-bold text-gray-800 mb-4">あなたのレジリエンス診断結果</h2>
+        <p class="text-4xl md:text-5xl font-extrabold text-blue-600 mb-6">
+            <span id="score-display">0</span> 点
+        </p>
+        <p class="text-gray-600 mb-6">
+            この結果をGoogleフォームに送信して、研究にご協力ください。
+        </p>
+        <button id="google-form-button" class="px-8 py-4 bg-green-500 text-white font-bold rounded-full shadow-lg hover:bg-green-600 transition-colors duration-200 focus:outline-none focus:ring-4 focus:ring-green-300">
+            Googleフォームに回答を送信する
+        </button>
+    </div>
+
+    <div id="error-message" class="mt-8 text-center text-red-500 font-medium hidden">
+        全ての質問にお答えください。
+    </div>
+</div>
+
+<div id="google-form-modal" class="modal-overlay hidden">
+    <div class="modal-content">
+        <h3 class="text-xl font-bold text-gray-800 mb-4">Googleフォームでの操作について</h3>
+        <p class="text-gray-700 mb-4">
+            Googleフォームに移動したら、以下の画像のように右下の「続行」ボタンを押して、回答を完了してください。
+        </p>
+        <img src="data:image/png;base64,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T3e3hmbatGnSqFEjGTBggPlbPxChmzdvNvvjUfiuUML266+/lqFDh8ozzzzjbinNmjVr5NJLLzVl2zZWsSqKEi/+/e9/S/Pmzc29WJHs27dP9u7d676rHHAE/Pzzz5Kfny/33nuvjBgxIqwxrihK1SThvFtHFvX0cSDLjgyZ8O1yqd71VDmpQ+QL7nYs/lYmLBPpevLJ0qmuu7EKgi8TDe/1avLavHO3FfK+sNBsKyzkdYHsc0TXk088YfZXReiQ33zzTRkzZowce+yx7tayQVSefvrpUrduXfnoo4+kcWO/RnEAPnPRRRfJyc515nW9evXcPSVhgLr88svlgw8+kDfeeEOuuOIKd09J+H1E9+rVq90t5eOoo44ywhwR7wXP1VlnnSULFy6U7777Trp16+buOQDt4Pe//7386U9/kv/85z9yyy23uHui47PPPpM77rhD2rVrJx9++KExEiqKq6++WkaNGiUjR46URx55xN2qVDYII7yitLukpCR3a9Xhxx9/NMZfPGnVqpUcf/zx7rsDvPzyy+b3/Jg9e7bMmjVLTjvtNGnTpo279QC1atUyfZnfvkjAOL7mmmtMX8h9ePbZZ7t7Ygej+4ILLjAZml555ZWQx/b555/LhRdeaP5t27atnHTSSXL99dfLH//4R0lIKNtzxN+dc8458uc//1keeughd2v5+Nvf/ia//e1v5a9//av85je/cbdWPDNmzJDBgwfLeeedZ65FJOevlOTe++6T6k5fkpCYJImJCUa3JCQmSqKtS+dfs81Tt7y2GkeJncTOoXSQI5SQPAgc5dCB6by8vNJPMWTACBfiwFTgpk2bzOAeSYq+888/X+68806ZMGGCPPfccyG/++OPPzbikAHj4osvdreGBhHJwHbjjTfGVPjbcEJ09OjR8v333xsh0717d9OReEvr1q3l008/lWeffdZ8/tZbby31GW9hMAsF+60YqVmzpvm3ovETKkrlgShEMJ5wwgmyfft2d2t84R61MyXcs9H00dyr3IvxLHxnPEE8//e//y2X1xXjhGODn376yfxrob5WrFhhwqiiAeN6+fLlsmrVKiPgQ4HHGIH7u9/9Tho0aGCM7RdffFEWLVrkfiI8y5YtM//27t3b/BuKaI5/3bp1pj/yOk1yc3NNe/3FL34hp556qjz11FNmWzxJdIQcv1utWjXzr6IcSiSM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Qe7Q8sP31ahRQ6pXr+5uKT+7d++W8847T5YtWyZjx46VDh06uHsC7Ny5U8466yzThqZNmybNmjVz9yiKokTO9TfeLNWcMUgSk4wuoVdMcN4nOi+MLnE2mm2e/pLXZlfgrRIjCSNHjqQejzhs4wklkKGQ965ALnTUcpEjkPcVFMiTTzxh9h+q/O53v5O//OUv8te//lV+85vfuFsPLuPHj5df/OIX8n//939RH9NNN90kX375pbz22mty6qmnulv9mT59ugwfPlzS09Pl66+/ltatW7t7SkJb+P3vfy9/+tOf5OGHH5Y//vGPJTqgyiInJ0cmTZok+/btc7eUH4Qiwj8tLc3dEiArK0uefPJJI/6CQWR++OGHkpqaaoSfn9g8/vjj5frrr3ffRQ/XZsiQIXLcccfFVYT/7W9/k9/+9rfy/PPPy8033+xuLR9Tp041x3r++efLG2+8IdWqVXP3BIhVIK9bt858d3kZMGCAtGjRwn1XGmYE7rrrLvn888/l0ksvNXVUWXz88cfGOP3zn/8sDz30kLs1vqxYsUJOOOEEYxjFw0AZPXq0XHvttXLaaafJSy+9ZAy4wwH6FfqY7Oxs0+f16NHD3RM5s2bNkpNOOknatGkjEydOlEaNGrl7yg/t9McffzQzefTbRyL33nefVE9yxLEjkBMdVWzEsBHI7nikArnCUIHsimE4UgRyRQiG8sJAfc4555QS7VyTQucaJDkdhB/79++XSy65xHiFv/32Wxk0aJC7JzSc96233irXXHONvPjii75ij075lFNOMV5jvMcNGzZ090QP58AgxJQ81KpVS+rXr29el4UdfPB+xwsG9++//16OPfZYd0uAWAWy3cd1eP31192t0WNF5fLly42oadmypbtHZNOmTaYNRDv4UvfXXXedvPnmmxG3j7JAVFx++eWmzd17773m2gbDZxD5ubm58stf/lJq167t7jkABgr3obct2PugvHz22Wdy9tlnu+/8ufrqq2XUqFGVbiiHutfjiZ3xwMiKh2j75z//Kfc5QuXOO++Up59+2t1a9Zk3b55cdtllRmAC/SV14wftkNkQDNRosH0URhn3hF9bjxVm+jDgEMeffPKJ6TuPNFQgHzxUILtiGI40gRzJIFpZ+A2aixYtkgsvvNB4fz766COpV6+e2e6Fjv+MM84wn508ebJ06dLF3RMAobtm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" alt="Googleフォームの続行ボタンの例" class="mx-auto my-4 rounded-lg shadow-md max-w-full h-auto">
+        <button id="open-google-form-btn" class="px-8 py-3 bg-green-500 text-white font-bold rounded-full shadow-lg hover:bg-green-600 transition-colors duration-200 focus:outline-none focus:ring-4 focus:ring-green-300 mt-4">
+            Googleフォームを開く
+        </button>
+    </div>
+</div>
+
+<script>
+    let googleFormsUrlToOpen = ''; // GoogleフォームのURLを格納する変数
+
+    function calculateScore() {
+        const form = document.getElementById('resilience-form');
+        const resultsSection = document.getElementById('results-section');
+        const scoreDisplay = document.getElementById('score-display');
+        const errorMessage = document.getElementById('error-message');
+        const googleFormButton = document.getElementById('google-form-button');
+        const googleFormModal = document.getElementById('google-form-modal');
+        const openGoogleFormBtn = document.getElementById('open-google-form-btn');
+
+        let totalScore = 0;
+        let allAnswered = true;
+        
+        // Retrieve age and gender
+        const age = document.getElementById('age-input').value;
+        const genderElement = form.querySelector('input[name="gender"]:checked'); // 変数名を変更して衝突を避ける
+        const gender = genderElement ? genderElement.value : ''; // 値を取得
+
+        // Check if age is provided
+        if (!age) {
+            allAnswered = false;
+        }
+
+        // Check if gender is selected
+        if (!gender) {
+            allAnswered = false;
+        }
+
+        // 質問項目を特定
+        const questions = ['q1', 'q2', 'q3', 'q4', 'q5', 'q6', 'q7', 'q8', 'q9', 'q10', 'q11', 'q12', 'q13', 'q14', 'q15', 'q16', 'q17', 'q18', 'q19', 'q20', 'q21', 'q22', 'q23', 'q24', 'q25'];
+
+        questions.forEach(qName => {
+            const selectedOption = form.querySelector(`input[name="${qName}"]:checked`);
+            if (selectedOption) {
+                totalScore += parseInt(selectedOption.value, 10);
+            } else {
+                allAnswered = false;
+            }
+        });
+
+        // 全ての質問に回答しているかチェック
+        if (!allAnswered) {
+            errorMessage.classList.remove('hidden');
+            resultsSection.classList.add('hidden');
+            return;
+        }
+
+        errorMessage.classList.add('hidden');
+        
+        // 結果を表示
+        scoreDisplay.textContent = totalScore;
+        resultsSection.classList.remove('hidden');
+        
+        // スコアをGoogleフォームに自動入力するためのリンクを生成
+        const googleFormBaseUrl = 'https://docs.google.com/forms/d/e/1FAIpQLSdw9R-jf4iHP7yUYRu9_HjFH6QIrM35sL5WmyRaYeQI-ehgaA/viewform';
+        const resilienceScoreEntry = 'entry.1216716446'; // ここをご自身のGoogleフォームの項目IDに書き換えてください
+        const ageEntry = 'entry.970415319';         // 年齢の項目ID
+        const genderEntry = 'entry.652432863';       // 性別の項目ID
+
+        // Construct the Google Forms URL with all parameters
+        googleFormsUrlToOpen = `${googleFormBaseUrl}?usp=pp_url&${resilienceScoreEntry}=${totalScore}&${ageEntry}=${age}&${genderEntry}=${encodeURIComponent(gender)}`; // genderの値をエンコード
+
+        // ボタンのリンク先を直接設定する代わりに、モーダルを表示する
+        googleFormButton.onclick = () => {
+            googleFormModal.classList.remove('hidden'); // モーダルを表示
+        };
+
+        // モーダル内の「Googleフォームを開く」ボタンがクリックされたら、Googleフォームを開く
+        openGoogleFormBtn.onclick = () => {
+            window.open(googleFormsUrlToOpen, '_blank');
+            googleFormModal.classList.add('hidden'); // モーダルを閉じる
+        };
+    }
+</script>
+
+</body>
+</html>
